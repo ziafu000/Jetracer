@@ -1,0 +1,6 @@
+train: /Billy/Code/AI/Jetracer/jetson_obstacle_avoidance/jetson_obstacle_avoidance/dataset/My_First_Project.v1i.yolov5pytorch/train
+val: /Billy/Code/AI/Jetracer/jetson_obstacle_avoidance/jetson_obstacle_avoidance/dataset/My_First_Project.v1i.yolov5pytorch/valid
+test: /Billy/Code/AI/Jetracer/jetson_obstacle_avoidance/jetson_obstacle_avoidance/dataset/My_First_Project.v1i.yolov5pytorch/test/images
+
+nc: 1
+names: ['obstacle']

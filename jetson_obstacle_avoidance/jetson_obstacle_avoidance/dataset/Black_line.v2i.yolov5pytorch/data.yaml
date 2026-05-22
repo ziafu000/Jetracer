@@ -1,0 +1,6 @@
+train: /Jetracer/jetson_obstacle_avoidance/jetson_obstacle_avoidance/dataset/Black_line.v2i.yolov5pytorch/train/images
+val: /Jetracer/jetson_obstacle_avoidance/jetson_obstacle_avoidance/dataset/Black_line.v2i.yolov5pytorch/valid/images
+test: /Jetracer/jetson_obstacle_avoidance/jetson_obstacle_avoidance/dataset/Black_line.v2i.yolov5pytorch/test/images
+
+nc: 1
+names: ['Line']
