@@ -136,81 +136,13 @@ Training parameters:
 
 ### Camera Pipeline (CSI)
 ```python
-capture_width=1280, capture_height=720
-display_width=640, display_height=360
-framerate=30, flip_method=0
-```
-
-### Steering PID Tuning
-```python
-k = 1.8              # Proportional gain
-smooth_factor = 0.7  # Smoothing coefficient
-```
-
-### Obstacle Thresholds
-```python
-CONF_THRESHOLD = 0.45      # Detection confidence
-MIN_PASSABLE_RATIO = 0.12  # Minimum gap to pass
-TOO_LARGE_RATIO = 0.7      # Obstruction stop threshold
-```
-
-## 🔧 Hardware Setup
-
-### Required Components
-- NVIDIA Jetson Nano (4GB recommended)
-- CSI Camera (IMX219 or compatible)
-- JetRacer chassis with motor drivers
-- Power supply (5V/4A for Jetson)
-
-### Camera Connection
-1. Connect CSI ribbon cable to CAM0 port
-2. Verify detection: `ls /dev/video0`
-3. Test pipeline: `gst-launch-1.0 nvarguscamerasrc ! nvoverlaysink`
-
-## 📈 Performance
-
-- **Inference**: ~15-20 FPS on Jetson Nano
-- **Latency**: <100ms camera-to-motor
-- **Detection Range**: ~1-3 meters (depends on obstacle size)
-- **Track Width**: Optimized for 30-60cm black lines
-
-## 🐛 Troubleshooting
-
-### Camera Issues
-```bash
-# Check camera connection
-v4l2-ctl --list-devices
-
-# Test GStreamer pipeline
-gst-launch-1.0 nvarguscamerasrc ! nvoverlaysink
-```
-
-### YOLO Model Issues
-- Ensure `.pt` model path is correct
-- Verify PyTorch/CUDA compatibility
-- Try CPU inference if GPU fails
-
-### Motor Control Issues
-- Check `car.steering_gain` polarity (may need inversion)
-- Calibrate throttle range for your motors
-- Emergency stop if behavior is erratic
-
-## 📚 Documentation
-
-- **[Architecture Guide](./docs/ARCHITECTURE.md)** - System design and data flow
-- **[API Reference](./docs/API.md)** - Function signatures and usage
-- **[Training Guide](./docs/TRAINING.md)** - YOLO model training workflow
-
-## 🤝 Contributing
-
-This is a personal learning project. Feedback welcome!
-
-## 📄 License
-
-Educational project - use freely with attribution.
-
+captu... (truncated)
 ---
 
-**Last Updated**: 2026-07-03  
-**Platform**: Jetson Nano + JetRacer  
-**Status**: Production-ready for line following + obstacle avoidance
+## Deployment & Runtime Troubleshooting (YOLOv8 vs. Legacy Jetson YOLOv5)
+
+A key engineering lesson during Samsung Innovation Campus occurred when migrating our vision pipeline from a Windows development laptop onto the shared NVIDIA Jetson Nano robot:
+
+- **Symptom:** OpenCV HSV lane following worked, but YOLO obstacle detection repeatedly failed or produced broken runtime outputs on the car even though the model weights and scripts ran cleanly on Windows.
+- **Root Cause:** Our development script (`run_car.py`) targeted **YOLOv8**, whereas the pre-installed Ubuntu / JetPack image on the reused Jetson Nano still carried **legacy YOLOv5 dependencies and Python packages** from prior cohorts (`run&detect.py` / `yolov5`).
+- **Resolution:** Stopped tuning detection thresholds blindly, audited the Jetson OS/Python environment and package versions end to end, and aligned the runtime dependencies with the target deployment stack to restore reliable lane navigation and obstacle handling.
