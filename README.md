@@ -18,7 +18,7 @@ Jetracer/
 ├── Detect_line.py           # Standalone OpenCV black-line contour test
 ├── final.py                 # OpenCV HSV lane following on Jetson CSI camera
 ├── run&detect.py            # Jetson runtime: HSV lane following + YOLOv5 obstacle avoidance
-├── run_car.py               # Windows-drafted YOLOv8 prototype (not run directly on JetPack 4.6)
+├── run_car.py               # Windows-drafted YOLOv8 prototype (not deployed on the Jetson Nano)
 └── jetson_obstacle_avoidance/
     └── jetson_obstacle_avoidance/
         ├── train_yolo.py    # Offline YOLOv5s CPU training helper (expects local yolov5/ checkout)
@@ -33,7 +33,7 @@ Because model training and on-car deployment used two different machines, requir
 
 | Environment | Hardware / OS | Purpose |
 |---|---|---|
-| **Deployment (Robot)** | NVIDIA Jetson Nano (4 GB RAM), JetPack 4.6 / Ubuntu 18.04 (Python 3.6), CSI Camera | Runs `final.py` (HSV lane following) and `run&detect.py` (YOLOv5 via `torch.hub` + `jetracer`) |
+| **Deployment (Robot)** | NVIDIA Jetson Nano (4 GB RAM), Ubuntu (JetPack 4.x legacy Python environment), CSI Camera | Runs `final.py` (HSV lane following) and `run&detect.py` (YOLOv5 via `torch.hub` + `jetracer`) |
 | **Offline Training & Prototyping** | Windows development laptop (CPU, 16 GB RAM, Python 3.8+) | Runs `train_yolo.py` against a separate local `ultralytics/yolov5` clone and early `run_car.py` experiments |
 
 ### Running on Jetson Nano
@@ -61,7 +61,7 @@ Emergency keys in `final.py`: press `Space` to zero throttle/steering, or `q` to
 A key systems-debugging lesson during Samsung Innovation Campus happened when moving from the Windows laptop onto the shared NVIDIA Jetson Nano robot:
 
 - **Symptom:** OpenCV HSV lane following (`final.py`) worked cleanly on the car, while the initial YOLOv8 script (`run_car.py`) failed on the Jetson Nano even though the prototype worked on Windows.
-- **Root Cause:** `run_car.py` depended on `ultralytics` (YOLOv8, requiring Python ≥ 3.8), whereas the shared Jetson Nano ran JetPack 4.6 / Ubuntu 18.04 with Python 3.6 and pre-existing **YOLOv5** packages left on the device.
+- **Root Cause:** `run_car.py` targeted Ultralytics **YOLOv8** (`from ultralytics import YOLO`), whereas the reused Jetson Nano Ubuntu image already carried legacy Python and **YOLOv5** packages incompatible with the Windows YOLOv8 stack.
 - **Resolution:** Instead of repeatedly retuning confidence or HSV thresholds, we audited the Jetson OS, Python, and package stack, switched on-car inference to the Jetson-compatible **YOLOv5** pipeline (`run&detect.py` via `torch.hub.load('ultralytics/yolov5', 'custom', path='best.pt')`), and trained matching YOLOv5s weights offline (`train_yolo.py`).
 
 ## Additional Notes
