@@ -1,6 +1,6 @@
 # JetRacer — Autonomous Line Following & Obstacle Avoidance
 
-Student robotics project built during the **Samsung Innovation Campus (Artificial Intelligence Course, Aug–Sep 2025)** on an **NVIDIA Jetson Nano** (4 GB RAM) JetRacer platform, combining OpenCV HSV lane following with YOLO-based obstacle detection.
+Student robotics project built during the **Samsung Innovation Campus (Artificial Intelligence Course 2024–2025; JetRacer capstone built Aug 2025, certificate issued Sep 2025)** on an **NVIDIA Jetson Nano** (4 GB RAM) JetRacer platform, combining OpenCV HSV lane following with YOLO-based obstacle detection.
 
 > **Timeline note:** Source code and Roboflow track datasets (`image_20250811_*.jpg`) were captured and built in **August 2025** during Samsung Innovation Campus; repository documentation (`README.md`, `ARCHITECTURE.md`, `TRAINING.md`, `API.md`) was written and clarified retroactively in **November–December 2026**.
 
