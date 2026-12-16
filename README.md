@@ -1,148 +1,71 @@
-# JetRacer - Autonomous Line Following & Obstacle Avoidance
+# JetRacer — Autonomous Line Following & Obstacle Avoidance
 
-AI-powered autonomous vehicle system for Jetson Nano platform with computer vision-based line following and YOLO-based obstacle detection.
+Student robotics project built during the **Samsung Innovation Campus (Artificial Intelligence Course, Aug–Sep 2025)** on an **NVIDIA Jetson Nano** (4 GB RAM) JetRacer platform, combining OpenCV HSV lane following with YOLO-based obstacle detection.
 
-## 🎯 Overview
+> **Timeline note:** Source code and Roboflow track datasets (`image_20250811_*.jpg`) were captured and built in **August 2025** during Samsung Innovation Campus; repository documentation (`README.md`, `ARCHITECTURE.md`, `TRAINING.md`, `API.md`) was written and clarified retroactively in **November–December 2026**.
 
-JetRacer is an autonomous racing car project that combines:
-- **Line Following**: HSV-based color detection for track navigation
-- **Obstacle Avoidance**: YOLOv5/v8 object detection with intelligent evasion logic
-- **Motor Control**: Smooth steering and throttle control via NvidiaRacecar API
-- **Real-time Processing**: Jetson Nano CSI camera with hardware acceleration
+## Overview
 
-## 🏗️ Architecture
+- **Lane Following (`final.py`, `Detect_line.py`):** OpenCV HSV thresholding on the lower ROI of the Jetson CSI camera stream (`nvarguscamerasrc`) with smoothed proportional steering (`NvidiaRacecar`).
+- **Obstacle Detection on Jetson (`run&detect.py`):** Loads a custom **YOLOv5** checkpoint (`torch.hub.load('ultralytics/yolov5', 'custom', path='best.pt')`) alongside the HSV lane mask and applies gap-ratio evasion (`left`, `right`, or `stop`).
+- **Earlier Windows Prototype (`run_car.py`):** Drafted during laptop development against Ultralytics **YOLOv8** (`from ultralytics import YOLO`); kept in the repository for reference alongside the Jetson-deployed YOLOv5 script.
+- **Training Utility (`jetson_obstacle_avoidance/jetson_obstacle_avoidance/train_yolo.py`):** Wrapper script used on a Windows laptop (CPU, 16 GB RAM) to train YOLOv5s (`416×416`, batch size `5`, `50` epochs) against a local `ultralytics/yolov5` checkout (not vendored in this repository).
 
-```
-┌─────────────────────────────────────────────────┐
-│              CSI Camera Input                    │
-│         (nvarguscamerasrc pipeline)              │
-└──────────────────┬──────────────────────────────┘
-                   │
-        ┌──────────┴──────────┐
-        │                     │
-   ┌────▼─────┐        ┌─────▼──────┐
-   │   Line   │        │  Obstacle  │
-   │ Detection│        │ Detection  │
-   │ (OpenCV) │        │   (YOLO)   │
-   └────┬─────┘        └─────┬──────┘
-        │                    │
-        └──────────┬─────────┘
-                   │
-            ┌──────▼────────┐
-            │ Decision Logic │
-            │  (Gap Analysis)│
-            └──────┬─────────┘
-                   │
-            ┌──────▼────────┐
-            │ Motor Control  │
-            │ (NvidiaRacecar)│
-            └───────────────┘
-```
+## Repository Structure
 
-## 📁 Project Structure
-
-```
+```text
 Jetracer/
-├── Detect_line.py           # Standalone line detection demo
-├── final.py                 # Pure line following implementation
-├── run_car.py              # YOLOv8 + line following (production)
-├── run&detect.py           # YOLOv5 + line following (legacy)
+├── Detect_line.py           # Standalone OpenCV black-line contour test
+├── final.py                 # OpenCV HSV lane following on Jetson CSI camera
+├── run&detect.py            # Jetson runtime: HSV lane following + YOLOv5 obstacle avoidance
+├── run_car.py               # Windows-drafted YOLOv8 prototype (not run directly on JetPack 4.6)
 └── jetson_obstacle_avoidance/
     └── jetson_obstacle_avoidance/
-        ├── train_yolo.py    # YOLOv5 training script
-        ├── dataset/         # Training datasets
-        │   ├── Black_line.v2i.yolov5pytorch/
-        │   └── My_First_Project.v1i.yolov5pytorch/
-        └── yolov5/          # YOLOv5 submodule
+        ├── train_yolo.py    # Offline YOLOv5s CPU training helper (expects local yolov5/ checkout)
+        └── dataset/         # Roboflow YOLOv5 datasets (Aug 2025 track captures)
+            ├── Black_line.v2i.yolov5pytorch/
+            └── My_First_Project.v1i.yolov5pytorch/
 ```
 
-## 🚀 Quick Start
+## Hardware & Environment Split
 
-### Prerequisites
+Because model training and on-car deployment used two different machines, requirements differ by environment:
 
-```bash
-# Jetson Nano with JetPack 4.6+
-# Python 3.8+
-# NVIDIA CSI Camera
+| Environment | Hardware / OS | Purpose |
+|---|---|---|
+| **Deployment (Robot)** | NVIDIA Jetson Nano (4 GB RAM), JetPack 4.6 / Ubuntu 18.04 (Python 3.6), CSI Camera | Runs `final.py` (HSV lane following) and `run&detect.py` (YOLOv5 via `torch.hub` + `jetracer`) |
+| **Offline Training & Prototyping** | Windows development laptop (CPU, 16 GB RAM, Python 3.8+) | Runs `train_yolo.py` against a separate local `ultralytics/yolov5` clone and early `run_car.py` experiments |
 
-pip install opencv-python numpy torch ultralytics
-pip install jetracer  # NVIDIA JetRacer library
-```
+### Running on Jetson Nano
 
-### Running the Car
+1. **Line Following Only (`final.py`):**
+   ```bash
+   python3 final.py
+   ```
+2. **Line Following + YOLOv5 Obstacle Avoidance (`run&detect.py`):**
+   Place the trained `best.pt` weights in the working directory with `ultralytics/yolov5` dependencies installed for the Jetson Python environment, then run:
+   ```bash
+   python3 "run&detect.py"
+   ```
 
-**Option 1: Production (YOLOv8)**
-```bash
-python run_car.py --model runs/detect/obstacle-detector/weights/best.pt --use-csi
-```
+Emergency keys in `final.py`: press `Space` to zero throttle/steering, or `q` to quit.
 
-**Option 2: Line Following Only**
-```bash
-python final.py
-```
+## Core Pipeline Parameters
 
-**Option 3: Legacy (YOLOv5)**
-```bash
-python run&detect.py
-```
+- **HSV Black-Line Mask (`final.py`, `run&detect.py`):** `H: 0–180`, `S: 0–255`, `V: 0–106` on the lower third of the frame (`h*2/3 : h`).
+- **Steering & Throttle (`NvidiaRacecar`):** `steering_gain = -1.0`, `throttle_gain = 0.3`, exponential steering smoothing (`0.7 * prev + 0.3 * current`).
+- **Obstacle Gap Decision (`run&detect.py`):** `CONF_THRESHOLD = 0.45`, `MIN_PASSABLE_RATIO = 0.15`, `TOO_LARGE_RATIO = 0.70` (stops if obstacle spans > 70% of frame width or neither side exceeds the minimum passable gap).
 
-### Emergency Controls
+## Deployment Lesson: Windows YOLOv8 vs. Legacy Jetson Nano YOLOv5
 
-- **Q**: Quit program
-- **Space**: Emergency stop (throttle = 0)
+A key systems-debugging lesson during Samsung Innovation Campus happened when moving from the Windows laptop onto the shared NVIDIA Jetson Nano robot:
 
-## 🧠 Core Components
+- **Symptom:** OpenCV HSV lane following (`final.py`) worked cleanly on the car, while the initial YOLOv8 script (`run_car.py`) failed on the Jetson Nano even though the prototype worked on Windows.
+- **Root Cause:** `run_car.py` depended on `ultralytics` (YOLOv8, requiring Python ≥ 3.8), whereas the shared Jetson Nano ran JetPack 4.6 / Ubuntu 18.04 with Python 3.6 and pre-existing **YOLOv5** packages left on the device.
+- **Resolution:** Instead of repeatedly retuning confidence or HSV thresholds, we audited the Jetson OS, Python, and package stack, switched on-car inference to the Jetson-compatible **YOLOv5** pipeline (`run&detect.py` via `torch.hub.load('ultralytics/yolov5', 'custom', path='best.pt')`), and trained matching YOLOv5s weights offline (`train_yolo.py`).
 
-### 1. Line Detection
-- **Method**: HSV color space thresholding
-- **Target**: Black lines (H: 0-180, S: 0-255, V: 0-106)
-- **Processing**: Gaussian blur → Binary threshold → Contour detection
-- **ROI**: Lower 2/3 of frame (reduces false positives)
+## Additional Notes
 
-### 2. Obstacle Detection
-- **Model**: YOLOv5s/YOLOv8 trained on custom obstacle dataset
-- **Confidence**: 0.45 threshold
-- **Classes**: Single class 'obstacle'
-- **Inference**: Real-time on Jetson Nano
-
-### 3. Decision Logic
-- **Gap Analysis**: Computes left/right gaps between obstacle and track edges
-- **Actions**: `go` | `evade_left` | `evade_right` | `stop`
-- **Thresholds**:
-  - `MIN_PASSABLE_RATIO = 0.12` (12% of track width)
-  - `TOO_LARGE_RATIO = 0.7` (70% obstruction → stop)
-
-### 4. Motor Control
-- **Platform**: NVIDIA JetRacer with `jetracer.nvidia_racecar`
-- **Steering**: Proportional control with smoothing (α = 0.7)
-- **Throttle**: Adaptive (0.2 normal, 0.15 evasion)
-- **Gains**: `steering_gain = -1.0`, `throttle_gain = 0.3`
-
-## 📊 Training Custom Models
-
-```bash
-cd jetson_obstacle_avoidance/jetson_obstacle_avoidance
-python train_yolo.py
-```
-
-Training parameters:
-- Image size: 416×416
-- Batch size: 5 (optimized for 16GB RAM)
-- Epochs: 50
-- Workers: 4
-- Device: CPU (Jetson compatible)
-
-## 🎛️ Configuration
-
-### Camera Pipeline (CSI)
-```python
-captu... (truncated)
----
-
-## Deployment & Runtime Troubleshooting (YOLOv8 vs. Legacy Jetson YOLOv5)
-
-A key engineering lesson during Samsung Innovation Campus occurred when migrating our vision pipeline from a Windows development laptop onto the shared NVIDIA Jetson Nano robot:
-
-- **Symptom:** OpenCV HSV lane following worked, but YOLO obstacle detection repeatedly failed or produced broken runtime outputs on the car even though the model weights and scripts ran cleanly on Windows.
-- **Root Cause:** Our development script (`run_car.py`) targeted **YOLOv8**, whereas the pre-installed Ubuntu / JetPack image on the reused Jetson Nano still carried **legacy YOLOv5 dependencies and Python packages** from prior cohorts (`run&detect.py` / `yolov5`).
-- **Resolution:** Stopped tuning detection thresholds blindly, audited the Jetson OS/Python environment and package versions end to end, and aligned the runtime dependencies with the target deployment stack to restore reliable lane navigation and obstacle handling.
+- [Architecture Notes](./ARCHITECTURE.md)
+- [Training Notes](./TRAINING.md)
+- [Script Reference](./API.md)
