@@ -24,7 +24,8 @@ Jetracer/
         ├── train_yolo.py    # Offline YOLOv5s CPU training helper (expects local yolov5/ checkout)
         └── dataset/         # Roboflow YOLOv5 datasets (Aug 2025 track captures)
             ├── Black_line.v2i.yolov5pytorch/
-            └── My_First_Project.v1i.yolov5pytorch/
+            ├── My_First_Project.v1i.yolov5pytorch/
+            └── (plus sample coco128/ under datasets/)
 ```
 
 ## Hardware & Environment Split
