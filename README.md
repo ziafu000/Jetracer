@@ -6,12 +6,15 @@ Student robotics project built during the **Samsung Innovation Campus (Artificia
 
 ## Live Track Demos (August 2025)
 
-Click either preview below to watch the full 45-second HD video (`720p H.264 MP4`, compressed from original 4K `.MOV` captures recorded on August 19, 2025):
+Recorded on **August 19, 2025** on the physical NVIDIA Jetson Nano (`4 GB`) JetRacer track during Samsung Innovation Campus (`720p H.264 MP4` compressed from original 4K `.MOV` captures):
 
-| Autonomous Track Run & Obstacle Avoidance (45s) | Live Jetson Nano Runtime (`nano-4gb-jp451` · `yolov5-6.2`, 46s) |
-| :---: | :---: |
-| [![Autonomous Track Run Preview](./docs/media/preview_1.gif)](./docs/media/jetracer_demo_1.mp4) | [![Jetson Nano Runtime Preview](./docs/media/preview_2.gif)](./docs/media/jetracer_demo_2.mp4) |
-| [Watch Full HD MP4 (`jetracer_demo_1.mp4`)](./docs/media/jetracer_demo_1.mp4) | [Watch Full HD MP4 (`jetracer_demo_2.mp4`)](./docs/media/jetracer_demo_2.mp4) |
+### 1. Autonomous Track Run & Obstacle Avoidance (45s)
+
+https://github.com/user-attachments/assets/3133f515-e609-477f-8c2a-47d750ee780d
+
+### 2. Live Jetson Nano Runtime (`nano-4gb-jp451` · `yolov5-6.2`, 46s)
+
+https://github.com/user-attachments/assets/5820d474-50b3-460e-9c28-b99632e29cea
 
 ## Overview
 
