@@ -2,7 +2,27 @@
 
 Student robotics project built during the **Samsung Innovation Campus (Artificial Intelligence Course 2024–2025; JetRacer capstone built Aug 2025, certificate issued Sep 2025)** on an **NVIDIA Jetson Nano** (4 GB RAM) JetRacer platform, combining OpenCV HSV lane following with YOLO-based obstacle detection.
 
-> **Timeline note:** Source code and Roboflow track datasets (`image_20250811_*.jpg`) were captured and built in **August 2025** during Samsung Innovation Campus; repository documentation (`README.md`, `ARCHITECTURE.md`, `TRAINING.md`, `API.md`) was written and clarified retroactively in **November–December 2026**.
+> **Timeline note:** Source code, track test videos (`Aug 19, 2025`), capstone reports, and Roboflow track datasets (`image_20250811_*.jpg`) were captured and built in **August 2025** during Samsung Innovation Campus; repository documentation (`README.md`, `ARCHITECTURE.md`, `TRAINING.md`, `API.md`) was organized and clarified retroactively in **November–December 2026**.
+
+## Live Track Demos (August 2025)
+
+Click either preview below to watch the full 45-second HD video (`720p H.264 MP4`, compressed from original 4K `.MOV` captures recorded on August 19, 2025):
+
+| Autonomous Track Run & Obstacle Avoidance (45s) | Live Jetson Nano Runtime (`nano-4gb-jp451` · `yolov5-6.2`, 46s) |
+| :---: | :---: |
+| [![Autonomous Track Run Preview](./docs/media/preview_1.gif)](./docs/media/jetracer_demo_1.mp4) | [![Jetson Nano Runtime Preview](./docs/media/preview_2.gif)](./docs/media/jetracer_demo_2.mp4) |
+| [Watch Full HD MP4 (`jetracer_demo_1.mp4`)](./docs/media/jetracer_demo_1.mp4) | [Watch Full HD MP4 (`jetracer_demo_2.mp4`)](./docs/media/jetracer_demo_2.mp4) |
+
+## Capstone Documentation (Samsung Innovation Campus)
+
+All original team capstone deliverables (converted to browser-viewable PDFs where applicable):
+
+| Document | Format | Description |
+| :--- | :---: | :--- |
+| [**Final Report**](./docs/capstone/Final_Report.pdf) | PDF | Complete Samsung Innovation Campus AI Capstone Final Report (problem statement, dataset, architecture, results) |
+| [**Presentation Slides**](./docs/capstone/Presentation_Slides.pdf) | PDF | Capstone defense presentation deck (*JetRacer AI — Obstacle Avoidance Simulation*) |
+| [**Action Plan**](./docs/capstone/Action_Plan.pdf) | PDF | Project milestones, testing plan, and team task breakdown |
+| [**Work Breakdown Structure**](./docs/capstone/Work_Breakdown_Structure.xlsx) | XLSX | 4-week capstone schedule and task tracker |
 
 ## Overview
 
@@ -19,6 +39,9 @@ Jetracer/
 ├── final.py                 # OpenCV HSV lane following on Jetson CSI camera
 ├── run&detect.py            # Jetson runtime: HSV lane following + YOLOv5 obstacle avoidance
 ├── run_car.py               # Windows-drafted YOLOv8 prototype (not deployed on the Jetson Nano)
+├── docs/
+│   ├── capstone/            # Samsung Innovation Campus Final Report, Slides, Action Plan (PDF) & WBS
+│   └── media/               # Aug 2025 Jetson Nano demo videos (MP4) and animated README previews (GIF)
 └── jetson_obstacle_avoidance/
     └── jetson_obstacle_avoidance/
         ├── train_yolo.py    # Offline YOLOv5s CPU training helper (expects local yolov5/ checkout)
