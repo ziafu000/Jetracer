@@ -31,8 +31,6 @@ Jetracer/
 ├── final.py                 # OpenCV HSV lane following on Jetson CSI camera
 ├── run&detect.py            # Jetson runtime: HSV lane following + YOLOv5 obstacle avoidance
 ├── run_car.py               # Windows-drafted YOLOv8 prototype (not deployed on the Jetson Nano)
-├── docs/
-│   └── media/               # Aug 2025 Jetson Nano demo videos (MP4) and animated README previews (GIF)
 └── jetson_obstacle_avoidance/
     └── jetson_obstacle_avoidance/
         ├── train_yolo.py    # Offline YOLOv5s CPU training helper (expects local yolov5/ checkout)
